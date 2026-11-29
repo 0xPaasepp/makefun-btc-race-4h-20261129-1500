@@ -93,6 +93,11 @@ class Bot:
             self.bars_seen += 1
         if bars:
             self.last_close = int(bars[-1]["c"])
+        if self.last_close is not None and self.last_close <= 0:
+            # Defensive: skip a bar with a non-positive close (invalid
+            # price) instead of trading on it; act on the next valid bar.
+            self.last_close = None
+            return orders
         last_index = self.bars_seen - 1
         if not self.entered:
             if bars and last_index >= self.warmup:
